@@ -1,0 +1,93 @@
+basePath: /
+definitions:
+  link.Body:
+    properties:
+      original_url:
+        type: string
+      single:
+        type: boolean
+    required:
+    - original_url
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Простой сервис для сокращения URL
+  title: URL Shortener API
+  version: "1.0"
+paths:
+  /link/{code}:
+    get:
+      consumes:
+      - application/json
+      description: Finds the original URL by the short code and performs HTTP redirect.
+      parameters:
+      - description: Short code
+        in: path
+        name: code
+        required: true
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "302":
+          description: Redirect to original URL
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Redirect to original URL
+      tags:
+      - Links
+  /link/new:
+    post:
+      consumes:
+      - application/json
+      description: Generates a short link from the original URL. If a link already
+        exists, returns existing short link.
+      parameters:
+      - description: Original URL to shorten
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/link.Body'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Already exists
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "201":
+          description: Created
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create short link
+      tags:
+      - Links
+swagger: "2.0"
